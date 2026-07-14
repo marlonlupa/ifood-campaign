@@ -1,0 +1,1030 @@
+<html data-type="html" data-identifier="8f3d67b2-6019-482a-9bc2-3c1fa825b4f2" data-title="iFood CRM Campaign Architect" data-version="10"><head>
+    <!-- Favicon do iFood -->
+    <link rel="icon" type="image/png" sizes="120x120" href="https://www.ifood.com.br/static/images/favicon/ifood/apple-icon-120x120.png">
+    <link rel="apple-touch-icon" href="https://www.ifood.com.br/static/images/favicon/ifood/apple-icon-120x120.png">
+    <title>iFood CRM Campaign Architect</title>
+    <style id="theme-style">
+        :root {
+            /* Tema Claro como Padrão */
+            --bg-dark: #F5F5F7;
+            --bg-card: #FFFFFF;
+            --border: #D2D2D7;
+            --text: #1D1D1F;
+            --text-muted: #86868B;
+            --input-bg: #F5F5F7;
+            --input-text: #1D1D1F;
+            --primary: #ED1C24;
+            --primary-hover: #C81018;
+            --accent: #00A86B;
+            --resizer-bg: #D2D2D7;
+            --resizer-hover: #ED1C24;
+        }
+
+        .dark-theme {
+            /* Tema Escuro */
+            --bg-dark: #121212;
+            --bg-card: #1E1E1E;
+            --border: #333333;
+            --text: #E0E0E0;
+            --text-muted: #888888;
+            --input-bg: #151515;
+            --input-text: #FFFFFF;
+            --resizer-bg: #2d2d2d;
+            --resizer-hover: #ED1C24;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            box-sizing: border-box;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            overflow: hidden;
+        }
+
+        header {
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            color: var(--text);
+            font-size: 22px;
+            margin: 0 0 5px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h1 span {
+            color: var(--primary);
+        }
+
+        p {
+            color: var(--text-muted);
+            margin: 0;
+            font-size: 13px;
+        }
+
+        /* Toggle Theme Switch with Icons */
+        .theme-switch-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .theme-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+
+        .theme-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #E2E2E7;
+            transition: .4s;
+            border-radius: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5px;
+            box-sizing: border-box;
+            border: 1px solid var(--border);
+        }
+
+        .slider .icon {
+            font-size: 12px;
+            user-select: none;
+            z-index: 1;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+            z-index: 2;
+        }
+
+        /* Estado ativo do slider (Quando ativo, vira Tema Escuro) */
+        input:checked + .slider {
+            background-color: #333333;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        /* Flex Layout with Resizers */
+        .main-layout {
+            display: flex;
+            width: 100%;
+            flex-grow: 1;
+            min-height: 0;
+            position: relative;
+        }
+
+        .pane {
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            box-sizing: border-box;
+            min-height: 0;
+            position: relative;
+            transition: border-color 0.3s ease, background-color 0.3s ease;
+            overflow: hidden;
+        }
+
+        /* Definição de larguras padrão iniciais do Flexbox */
+        #pane-1 { width: 30%; min-width: 200px; }
+        #pane-2 { width: 35%; min-width: 250px; }
+        #pane-3 { width: 35%; min-width: 300px; }
+
+        /* Resizer Bars */
+        .resizer {
+            width: 8px;
+            cursor: col-resize;
+            background-color: transparent;
+            transition: background-color 0.2s ease;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 5;
+        }
+
+        .resizer:hover, .resizer.dragging {
+            background-color: var(--resizer-hover);
+        }
+
+        .pane.drag-over {
+            border-color: var(--primary);
+            background-color: rgba(237, 28, 36, 0.05);
+        }
+
+        .pane-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-shrink: 0;
+        }
+
+        .pane-title {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        /* Tabs inside output header */
+        .tab-btn-group {
+            display: flex;
+            background: rgba(128, 128, 128, 0.15);
+            border-radius: 6px;
+            padding: 2px;
+            gap: 2px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background-color: var(--bg-card);
+            color: var(--text);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        textarea {
+            width: 100%;
+            flex-grow: 1;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            font-family: "Fira Code", "Courier New", Courier, monospace;
+            font-size: 12px;
+            padding: 10px;
+            resize: none;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        textarea:focus, input[type="text"]:focus {
+            border-color: var(--primary);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--input-text);
+            padding: 8px;
+            font-size: 12px;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .config-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .config-section {
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+            margin-bottom: 8px;
+        }
+
+        .config-section:last-child {
+            border-bottom: none;
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--text);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mapping-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 8px;
+            background: rgba(128, 128, 128, 0.08);
+            padding: 8px;
+            border-radius: 4px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .mapping-item.link-item {
+            border-left-color: var(--accent);
+        }
+
+        .item-tag {
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding: 2px 5px;
+            border-radius: 3px;
+            align-self: flex-start;
+            margin-bottom: 2px;
+        }
+
+        .item-tag.image-tag {
+            background-color: rgba(237, 28, 36, 0.15);
+            color: var(--primary);
+        }
+
+        .item-tag.link-tag {
+            background-color: rgba(0, 168, 107, 0.15);
+            color: var(--accent);
+        }
+
+        .item-name {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-family: monospace;
+            word-break: break-all;
+        }
+
+        .item-alt {
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        /* Preview Area classes */
+        .preview-wrapper {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            min-height: 0;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: #FFFFFF;
+            overflow: hidden;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #FFFFFF;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button.secondary {
+            background-color: #333333;
+            color: #FFFFFF;
+        }
+
+        button.secondary:hover {
+            background-color: #444444;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background-color: var(--accent);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .badge {
+            background-color: rgba(237, 28, 36, 0.1);
+            color: var(--primary);
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .drop-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(237, 28, 36, 0.95);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #FFFFFF;
+            font-weight: bold;
+            font-size: 16px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            z-index: 10;
+        }
+
+        .pane.drag-over .drop-overlay {
+            opacity: 1;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <h1>iFood CRM <span>Campaign Architect</span></h1>
+            <p>AMPscript &amp; CRM Delivery Engine • Redimensione as colunas pelas bordas e preserve dados ao atualizar o HTML.</p>
+        </div>
+        <div class="theme-switch-wrapper">
+            <label class="theme-switch">
+                <input type="checkbox" id="theme-toggle">
+                <span class="slider">
+                    <span class="icon">☀️</span>
+                    <span class="icon">🌙</span>
+                </span>
+            </label>
+        </div>
+    </header>
+
+    <div class="main-layout" id="layout-container">
+        <!-- Coluna 1: Entrada HTML -->
+        <div class="pane" id="pane-1">
+            <div class="pane-header">
+                <span class="pane-title">1. HTML Original</span>
+                <span class="badge">Origem</span>
+            </div>
+            <textarea id="input-html" placeholder="Cole o código HTML original ou arraste seu arquivo .html..."></textarea>
+            <div class="drop-overlay">
+                <span style="font-size: 40px; margin-bottom: 10px;">📄</span>
+                Solte seu arquivo HTML aqui
+            </div>
+        </div>
+
+        <!-- Divisor Resizer 1 -->
+        <div class="resizer" id="resizer-1"></div>
+
+        <!-- Coluna 2: Customização e Mapeamento -->
+        <div class="pane" id="pane-2">
+            <div class="pane-header">
+                <span class="pane-title">2. Customização e Variáveis</span>
+                <span class="badge">Editável</span>
+            </div>
+            <div class="config-group">
+                <div class="config-section">
+                    <div class="section-title">Snippet do E-mail</div>
+                    <input type="text" id="snippet-input" placeholder="Cole aqui o texto do @snippet...">
+                </div>
+
+                <div class="config-section">
+                    <div class="section-title">Link Único Global (Opcional)</div>
+                    <p style="font-size: 11px; margin-bottom: 6px; color: var(--text-muted);">Se preenchido, aplicará este mesmo link para TODOS os hrefs do e-mail.</p>
+                    <input type="text" id="global-link-input" placeholder="https://exemplo.com.br/link-geral">
+                </div>
+
+                <div class="config-section">
+                    <div class="section-title">Mapeamento por Tag Alt</div>
+                    <p style="font-size: 11px; margin-bottom: 8px;">Abaixo estão as tags identificadas de forma sequencial:</p>
+                    <div id="mappings-container">
+                        <em style="font-size: 11px; color: var(--text-muted);">Insira ou arraste o HTML para carregar o mapeamento automático de tags.</em>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Divisor Resizer 2 -->
+        <div class="resizer" id="resizer-2"></div>
+
+        <!-- Coluna 3: Saída HTML Processado (Preview Web / Código Fonte) -->
+        <div class="pane" id="pane-3">
+            <div class="pane-header">
+                <div class="tab-btn-group">
+                    <button class="tab-btn active" id="tab-visual">Visualização</button>
+                    <button class="tab-btn" id="tab-code">Código Fonte</button>
+                </div>
+                <div style="display: flex; gap: 5px;">
+                    <button class="secondary" id="btn-copy" style="padding: 4px 8px; font-size: 11px;">Copiar Código</button>
+                    <button class="secondary" id="btn-download" style="padding: 4px 8px; font-size: 11px; background-color: var(--primary);">Baixar HTML</button>
+                </div>
+            </div>
+            
+            <!-- Wrapper para o render real (Web Preview) -->
+            <div class="preview-wrapper" id="preview-area">
+                <iframe id="preview-iframe"></iframe>
+            </div>
+
+            <!-- Textarea clássico para inspecionar código -->
+            <textarea id="output-html" class="hidden" readonly="" placeholder="O HTML convertido aparecerá aqui..."></textarea>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button id="btn-process">⚡ Processar e Gerar HTML</button>
+        <button class="secondary" id="btn-clear">Limpar Tudo</button>
+    </div>
+
+    <div class="toast" id="toast-msg">Copiado com sucesso!</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const body = document.body;
+            const themeToggle = document.getElementById('theme-toggle');
+            const inputPane = document.getElementById('pane-1');
+            const inputHtml = document.getElementById('input-html');
+            const outputHtml = document.getElementById('output-html');
+            const previewIframe = document.getElementById('preview-iframe');
+            const previewArea = document.getElementById('preview-area');
+            const snippetInput = document.getElementById('snippet-input');
+            const globalLinkInput = document.getElementById('global-link-input');
+            const mappingsContainer = document.getElementById('mappings-container');
+            const btnProcess = document.getElementById('btn-process');
+            const btnClear = document.getElementById('btn-clear');
+            const btnCopy = document.getElementById('btn-copy');
+            const btnDownload = document.getElementById('btn-download');
+            const toastMsg = document.getElementById('toast-msg');
+
+            // Tabs de Saída
+            const tabVisual = document.getElementById('tab-visual');
+            const tabCode = document.getElementById('tab-code');
+
+            let detectedImages = [];
+            let detectedHrefs = [];
+
+            // Memória temporária para guardar os inputs preenchidos pelo usuário
+            let userFilledData = {
+                images: {}, // chave: index-original -> valor: URL digitada
+                links: {}   // chave: index-original -> valor: URL digitada
+            };
+
+            // ---- SISTEMA DE REDIMENSIONAMENTO DE COLUNAS (RESIZER) ----
+            const container = document.getElementById('layout-container');
+            const resizer1 = document.getElementById('resizer-1');
+            const resizer2 = document.getElementById('resizer-2');
+            const p1 = document.getElementById('pane-1');
+            const p2 = document.getElementById('pane-2');
+            const p3 = document.getElementById('pane-3');
+
+            function setupResizer(resizer, leftPane, rightPane) {
+                let startX, leftWidth, rightWidth;
+
+                resizer.addEventListener('mousedown', function(e) {
+                    startX = e.clientX;
+                    leftWidth = leftPane.getBoundingClientRect().width;
+                    rightWidth = rightPane.getBoundingClientRect().width;
+                    resizer.classList.add('dragging');
+                    
+                    document.addEventListener('mousemove', mouseMoveHandler);
+                    document.addEventListener('mouseup', mouseUpHandler);
+                    e.preventDefault();
+                });
+
+                function mouseMoveHandler(e) {
+                    const dx = e.clientX - startX;
+                    const containerWidth = container.getBoundingClientRect().width;
+                    
+                    const newLeftPct = ((leftWidth + dx) / containerWidth) * 100;
+                    const newRightPct = ((rightWidth - dx) / containerWidth) * 100;
+
+                    if (newLeftPct > 15 && newRightPct > 15) {
+                        leftPane.style.width = `${newLeftPct}%`;
+                        rightPane.style.width = `${newRightPct}%`;
+                    }
+                }
+
+                function mouseUpHandler() {
+                    resizer.classList.remove('dragging');
+                    document.removeEventListener('mousemove', mouseMoveHandler);
+                    document.removeEventListener('mouseup', mouseUpHandler);
+                }
+            }
+
+            setupResizer(resizer1, p1, p2);
+            setupResizer(resizer2, p2, p3);
+
+
+            // ---- SISTEMA DE MEMÓRIA DE TEMA (LOCALSTORAGE) ----
+            const savedTheme = localStorage.getItem('theme-preference');
+            
+            // Inicia no Claro por padrão se não houver escolha salva
+            if (savedTheme === 'dark') {
+                body.classList.add('dark-theme');
+                themeToggle.checked = true;
+            } else {
+                body.classList.remove('dark-theme');
+                themeToggle.checked = false;
+            }
+
+            themeToggle.addEventListener('change', function() {
+                if (themeToggle.checked) {
+                    body.classList.add('dark-theme');
+                    localStorage.setItem('theme-preference', 'dark');
+                } else {
+                    body.classList.remove('dark-theme');
+                    localStorage.setItem('theme-preference', 'light');
+                }
+            });
+
+
+            // ---- GESTÃO DE ABAS ----
+            tabVisual.addEventListener('click', () => {
+                tabVisual.classList.add('active');
+                tabCode.classList.remove('active');
+                previewArea.classList.remove('hidden');
+                outputHtml.classList.add('hidden');
+            });
+
+            tabCode.addEventListener('click', () => {
+                tabCode.classList.add('active');
+                tabVisual.classList.remove('active');
+                outputHtml.classList.remove('hidden');
+                previewArea.classList.add('hidden');
+            });
+
+
+            // ---- MONITORAMENTO E PRESERVAÇÃO DE DADOS ----
+            inputHtml.addEventListener('input', function() {
+                saveUserFilledData(); // Salva o que já está digitado antes de analisar
+                analyzeHTMLContent();
+            });
+
+            // Coleta e guarda localmente o que está escrito nos inputs antes de renderizar novas tags
+            function saveUserFilledData() {
+                const imgInputs = document.querySelectorAll('.sf-img-input');
+                imgInputs.forEach(input => {
+                    const idx = input.dataset.originalIndex;
+                    if (input.value.trim()) {
+                        userFilledData.images[idx] = input.value.trim();
+                    }
+                });
+
+                const linkInputs = document.querySelectorAll('.sf-link-input');
+                linkInputs.forEach(input => {
+                    const idx = input.dataset.originalIndex;
+                    if (input.value.trim()) {
+                        userFilledData.links[idx] = input.value.trim();
+                    }
+                });
+            }
+
+            // Tratamento de Drag & Drop
+            ['dragenter', 'dragover'].forEach(eventName => {
+                inputPane.addEventListener(eventName, function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    inputPane.classList.add('drag-over');
+                }, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                inputPane.addEventListener(eventName, function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    inputPane.classList.remove('drag-over');
+                }, false);
+            });
+
+            inputPane.addEventListener('drop', function(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+
+                if (files.length > 0) {
+                    const file = files[0];
+                    if (file.type === "text/html" || file.name.endsWith('.html') || file.name.endsWith('.htm') || file.name.endsWith('.txt')) {
+                        const reader = new FileReader();
+                        reader.onload = function(event) {
+                            saveUserFilledData();
+                            inputHtml.value = event.target.result;
+                            analyzeHTMLContent();
+                            showToast("Arquivo carregado!");
+                        };
+                        reader.readAsText(file);
+                    } else {
+                        alert("Por favor, arraste apenas arquivos HTML (.html, .htm, .txt)!");
+                    }
+                }
+            }, false);
+
+            function analyzeHTMLContent() {
+                const html = inputHtml.value;
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, "text/html");
+
+                // Mapeia imagens na ordem exata física
+                const images = doc.querySelectorAll('img');
+                detectedImages = [];
+                images.forEach((img, index) => {
+                    detectedImages.push({
+                        src: img.getAttribute('src') || "",
+                        alt: img.getAttribute('alt') || "Sem texto alternativo",
+                        index: index
+                    });
+                });
+
+                // Mapeia links na ordem exata física
+                const anchors = doc.querySelectorAll('a');
+                detectedHrefs = [];
+                anchors.forEach((anchor, index) => {
+                    const href = anchor.getAttribute('href');
+                    if (href && !href.startsWith('#') && !href.startsWith('%%')) {
+                        const img = anchor.querySelector('img');
+                        const altText = img ? img.getAttribute('alt') : anchor.textContent.trim();
+                        detectedHrefs.push({
+                            href: href,
+                            alt: altText || "Link sem descrição ou imagem alt",
+                            index: index
+                        });
+                    }
+                });
+
+                renderMappings();
+            }
+
+            function renderMappings() {
+                if (detectedImages.length === 0 && detectedHrefs.length === 0) {
+                    mappingsContainer.innerHTML = '<em style="font-size: 11px; color: var(--text-muted);">Insira ou arraste o HTML para carregar o mapeamento automático de tags.</em>';
+                    return;
+                }
+
+                mappingsContainer.innerHTML = '';
+
+                // Renderiza Imagens com recuperação da memória temporária
+                if (detectedImages.length > 0) {
+                    detectedImages.forEach((img, idx) => {
+                        const item = document.createElement('div');
+                        item.className = 'mapping-item';
+                        
+                        const tagLabel = document.createElement('span');
+                        tagLabel.className = 'item-tag image-tag';
+                        tagLabel.textContent = `Imagem ${idx + 1}`;
+
+                        const altText = document.createElement('span');
+                        altText.className = 'item-alt';
+                        altText.textContent = `Alt: "${img.alt}"`;
+
+                        const label = document.createElement('span');
+                        label.className = 'item-name';
+                        label.textContent = `Original: ${img.src}`;
+                        
+                        const input = document.createElement('input');
+                        input.type = 'text';
+                        input.className = 'sf-img-input';
+                        input.dataset.originalIndex = img.index;
+                        
+                        // Restaura o dado previamente digitado pelo usuário para esta posição específica
+                        input.value = userFilledData.images[img.index] || "";
+                        input.placeholder = 'Cole a URL da imagem da Salesforce...';
+                        
+                        item.appendChild(tagLabel);
+                        item.appendChild(altText);
+                        item.appendChild(label);
+                        item.appendChild(input);
+                        mappingsContainer.appendChild(item);
+                    });
+                }
+
+                // Renderiza Links com recuperação da memória temporária
+                if (detectedHrefs.length > 0) {
+                    detectedHrefs.forEach((link, idx) => {
+                        const item = document.createElement('div');
+                        item.className = 'mapping-item link-item';
+                        
+                        const tagLabel = document.createElement('span');
+                        tagLabel.className = 'item-tag link-tag';
+                        tagLabel.textContent = `Link ${idx + 1}`;
+
+                        const altText = document.createElement('span');
+                        altText.className = 'item-alt';
+                        altText.textContent = `Alt/Texto: "${link.alt}"`;
+
+                        const label = document.createElement('span');
+                        label.className = 'item-name';
+                        label.textContent = `Original: ${link.href}`;
+                        
+                        const input = document.createElement('input');
+                        input.type = 'text';
+                        input.className = 'sf-link-input';
+                        input.dataset.originalIndex = link.index;
+                        
+                        // Restaura o link previamente digitado pelo usuário para esta posição específica
+                        input.value = userFilledData.links[link.index] || "";
+                        const amVar = idx === 0 ? '@url19 (Banner)' : `@url${20 + (idx - 1)} (Link ${idx})`;
+                        input.placeholder = `Destino para ${amVar}...`;
+                        
+                        item.appendChild(tagLabel);
+                        item.appendChild(altText);
+                        item.appendChild(label);
+                        item.appendChild(input);
+                        mappingsContainer.appendChild(item);
+                    });
+                }
+            }
+
+
+            // ---- PROCESSAMENTO FINAL ----
+            btnProcess.addEventListener('click', function() {
+                saveUserFilledData(); // Força salvar quaisquer dados digitados de última hora
+                
+                const originalHtml = inputHtml.value.trim();
+                if (!originalHtml) {
+                    alert('Insira o HTML original para processar!');
+                    return;
+                }
+
+                const snippetValue = snippetInput.value.replace(/"/g, '\\"');
+                const globalLinkValue = globalLinkInput.value.trim();
+
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(originalHtml, "text/html");
+
+                // 1. Substituição física de imagens na árvore DOM
+                const domImages = doc.querySelectorAll('img');
+                domImages.forEach((img, idx) => {
+                    const savedUrl = userFilledData.images[idx];
+                    if (savedUrl) {
+                        img.setAttribute('src', savedUrl);
+                    }
+                });
+
+                // 2. Destinos AMPscript
+                let url19Val = globalLinkValue || userFilledData.links[detectedHrefs[0]?.index] || "";
+                let url20Val = globalLinkValue || userFilledData.links[detectedHrefs[1]?.index] || "";
+                let url21Val = globalLinkValue || userFilledData.links[detectedHrefs[2]?.index] || "";
+                let url22Val = globalLinkValue || userFilledData.links[detectedHrefs[3]?.index] || "";
+                let url23Val = globalLinkValue || userFilledData.links[detectedHrefs[4]?.index] || "";
+                let url24Val = globalLinkValue || userFilledData.links[detectedHrefs[5]?.index] || "";
+                let url25Val = globalLinkValue || userFilledData.links[detectedHrefs[6]?.index] || "";
+                let url26Val = globalLinkValue || userFilledData.links[detectedHrefs[7]?.index] || "";
+
+                // 3. Substituição na árvore DOM para Preview Real
+                const domAnchors = doc.querySelectorAll('a');
+                domAnchors.forEach((anchor, domIdx) => {
+                    const href = anchor.getAttribute('href');
+                    if (href && !href.startsWith('#') && !href.startsWith('%%')) {
+                        let finalDest = globalLinkValue || userFilledData.links[domIdx];
+                        if (finalDest) {
+                            anchor.setAttribute('href', finalDest);
+                        }
+                        anchor.setAttribute('target', '_blank');
+                    }
+                });
+
+                const previewHtmlBody = doc.documentElement.outerHTML;
+
+                // 4. Substituição das tags de links para variáveis de AMPscript (Apenas no código final)
+                const linkVariables = ['@banner', '@link_1', '@link_2', '@link_3', '@link_4', '@link_5', '@link_6', '@link_7'];
+                let codeLinkIdx = 0;
+                domAnchors.forEach((anchor, domIdx) => {
+                    const href = anchor.getAttribute('href');
+                    if (href && !href.startsWith('#') && !href.startsWith('%%')) {
+                        if (codeLinkIdx < linkVariables.length) {
+                            anchor.setAttribute('href', `%%=RedirectTo(${linkVariables[codeLinkIdx]})=%%`);
+                            codeLinkIdx++;
+                        } else {
+                            anchor.setAttribute('href', `%%=RedirectTo(@link_${codeLinkIdx})=%%`);
+                            codeLinkIdx++;
+                        }
+                    }
+                });
+
+                const trackingAndAmpscript = `<custom name="opencounter" type="tracking"></custom>
+%%[
+
+VAR @snippet
+
+SET @snippet = "${snippetValue}"
+ 
+SET @utm_source = URLEncode("crm")
+SET @utm_medium = URLEncode("email")
+SET @utm_campaign = URLEncode(Lowercase([emailname_])) 
+ 
+SET @url19 = "${url19Val}"
+SET @url20 = "${url20Val}"
+SET @url21 = "${url21Val}"
+SET @url22 = "${url22Val}"
+SET @url23 = "${url23Val}"
+SET @url24 = "${url24Val}"
+SET @url25 = "${url25Val}"
+SET @url26 = "${url26Val}"
+
+SET @banner = concat(@url19, "?utm_source=", @utm_source, "&utm_medium=", @utm_medium, "&utm_campaign=", @utm_campaign) 
+
+SET @link_1 = CONCAT(@url20, "?utm_source=", @utm_source, "&utm_medium=", @utm_medium, "&utm_campaign=", @utm_campaign)
+ 
+SET @link_2 = CONCAT(@url21, "?utm_source=", @utm_source, "&utm_medium=", @utm_medium, "&utm_campaign=", @utm_campaign)
+
+SET @link_3 = CONCAT(@url22, "?utm_source=", @utm_source, "&utm_medium=", @utm_medium, "&utm_campaign=", @utm_campaign)
+
+SET @link_4 = CONCAT(@url23, "?utm_source=", @utm_source, "&utm_medium=", @utm_medium, "&utm_campaign=", @utm_campaign)
+
+SET @link_5 = CONCAT(@url24, "?utm_source=", @utm_source, "&utm_medium=", @utm_medium, "&utm_campaign=", @utm_campaign)
+
+SET @link_6 = CONCAT(@url25, "?utm_source=", @utm_source, "&utm_medium=", @utm_medium, "&utm_campaign=", @utm_campaign)
+
+SET @link_7 = CONCAT(@url26, "?utm_source=", @utm_source, "&utm_medium=", @utm_medium, "&utm_campaign=", @utm_campaign)
+ 
+]%%\n`;
+
+                const blockBody = '\n%%=ContentBlockbyID("542122")=%%';
+                const blockFinal = '\n%%=ContentBlockbyID("542121")=%%';
+
+                const doctypeRegex = /<!DOCTYPE[^>]*>/i;
+                const matchDoctype = originalHtml.match(doctypeRegex);
+                let originalDoctype = matchDoctype ? matchDoctype[0] : '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">';
+
+                let finalSourceHtml = doc.documentElement.outerHTML;
+
+                const bodyRegex = /(<body[^>]*>)/i;
+                if (bodyRegex.test(finalSourceHtml)) {
+                    finalSourceHtml = finalSourceHtml.replace(bodyRegex, `$1${blockBody}`);
+                }
+                const endContentComment = /<!-- Conteúdo: fim -->/i;
+                if (endContentComment.test(finalSourceHtml)) {
+                    finalSourceHtml = finalSourceHtml.replace(endContentComment, `<!-- Conteúdo: fim -->${blockFinal}`);
+                } else {
+                    finalSourceHtml = finalSourceHtml + blockFinal;
+                }
+
+                outputHtml.value = trackingAndAmpscript + originalDoctype + '\n' + finalSourceHtml;
+
+                // Renderiza Preview Real
+                const iframeDoc = previewIframe.contentDocument || previewIframe.contentWindow.document;
+                iframeDoc.open();
+                iframeDoc.write(originalDoctype + '\n' + previewHtmlBody);
+                iframeDoc.close();
+                
+                showToast("HTML estruturado e renderizado no preview!");
+            });
+
+            btnClear.addEventListener('click', function() {
+                inputHtml.value = '';
+                outputHtml.value = '';
+                snippetInput.value = '';
+                globalLinkInput.value = '';
+                mappingsContainer.innerHTML = '<em style="font-size: 11px; color: var(--text-muted);">Insira ou arraste o HTML para carregar o mapeamento automático de tags.</em>';
+                detectedImages = [];
+                detectedHrefs = [];
+                userFilledData = { images: {}, links: {} }; // Limpa completamente a memória do usuário
+                const iframeDoc = previewIframe.contentDocument || previewIframe.contentWindow.document;
+                iframeDoc.open();
+                iframeDoc.write('');
+                iframeDoc.close();
+            });
+
+            btnCopy.addEventListener('click', function() {
+                if (!outputHtml.value) return;
+                outputHtml.select();
+                document.execCommand('copy');
+                showToast("Código copiado!");
+            });
+
+            btnDownload.addEventListener('click', function() {
+                const text = outputHtml.value;
+                if (!text) {
+                    alert("Por favor, primeiro processe um HTML antes de baixar.");
+                    return;
+                }
+                const blob = new Blob([text], { type: "text/html" });
+                const anchor = document.createElement("a");
+                anchor.download = "email-marketing-processed.html";
+                anchor.href = window.URL.createObjectURL(blob);
+                anchor.click();
+                showToast("Download iniciado!");
+            });
+
+            function showToast(message) {
+                toastMsg.textContent = message;
+                toastMsg.classList.add('show');
+                setTimeout(() => {
+                    toastMsg.classList.remove('show');
+                }, 3000);
+            }
+        });
+    </script>
+
+</body></html>
