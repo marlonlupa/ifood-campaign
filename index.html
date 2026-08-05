@@ -1,4 +1,4 @@
-<html data-type="html" data-identifier="8f3d67b2-6019-482a-9bc2-3c1fa825b4f2" data-title="iFood CRM Campaign Architect" data-version="14"><head>
+<html data-type="html" data-identifier="8f3d67b2-6019-482a-9bc2-3c1fa825b4f2" data-title="iFood CRM Campaign Architect" data-version="15"><head>
     <!-- Favicon do iFood -->
     <link rel="icon" type="image/png" sizes="120x120" href="https://www.ifood.com.br/static/images/favicon/ifood/apple-icon-120x120.png">
     <link rel="apple-touch-icon" href="https://www.ifood.com.br/static/images/favicon/ifood/apple-icon-120x120.png">
@@ -922,8 +922,10 @@
                     }
                 });
 
-                const trackingAndAmpscript = `<custom name="opencounter" type="tracking"></custom>
-%%[
+                // Injeção do Tracker opencounter e Bloco 542122 LOGO APÓS O BODY
+                const openCounterAndBlockBody = `\n<custom name="opencounter" type="tracking"></custom>\n%%=ContentBlockbyID("542122")=%%`;
+
+                const trackingAndAmpscript = `%%[
 
 VAR @snippet
 
@@ -960,8 +962,6 @@ SET @link_7 = CONCAT(@url26, "?utm_source=", @utm_source, "&utm_medium=", @utm_m
  
 ]%%\n`;
 
-                const blockBody = '\n%%=ContentBlockbyID("542122")=%%';
-                
                 const preferencesTable = `\n<tr>
     <td align="center" valign="center" style="padding-top: 20px;">
         <table align="center" cellspacing="0" cellpadding="0" border="0">
@@ -985,10 +985,14 @@ SET @link_7 = CONCAT(@url26, "?utm_source=", @utm_source, "&utm_medium=", @utm_m
 
                 let finalSourceHtml = doc.documentElement.outerHTML;
 
+                // Injeta Opencounter e ContentBlock 542122 logo após a abertura da tag <body>
                 const bodyRegex = /(<body[^>]*>)/i;
                 if (bodyRegex.test(finalSourceHtml)) {
-                    finalSourceHtml = finalSourceHtml.replace(bodyRegex, `$1${blockBody}`);
+                    finalSourceHtml = finalSourceHtml.replace(bodyRegex, `$1${openCounterAndBlockBody}`);
+                } else {
+                    finalSourceHtml = `<body>${openCounterAndBlockBody}\n` + finalSourceHtml;
                 }
+
                 const endContentComment = /<!-- Conteúdo: fim -->/i;
                 if (endContentComment.test(finalSourceHtml)) {
                     finalSourceHtml = finalSourceHtml.replace(endContentComment, `<!-- Conteúdo: fim -->${blockFinal}`);
