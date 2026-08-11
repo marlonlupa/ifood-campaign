@@ -1,4 +1,4 @@
-<html data-type="html" data-identifier="8f3d67b2-6019-482a-9bc2-3c1fa825b4f2" data-title="iFood CRM Campaign Architect" data-version="15"><head>
+<html data-type="html" data-identifier="8f3d67b2-6019-482a-9bc2-3c1fa825b4f2" data-title="iFood CRM Campaign Architect" data-version="16"><head>
     <!-- Favicon do iFood -->
     <link rel="icon" type="image/png" sizes="120x120" href="https://www.ifood.com.br/static/images/favicon/ifood/apple-icon-120x120.png">
     <link rel="apple-touch-icon" href="https://www.ifood.com.br/static/images/favicon/ifood/apple-icon-120x120.png">
@@ -478,7 +478,7 @@
     <header>
         <div>
             <h1>iFood <span>Campaign Architect</span></h1>
-            <p>AMPscript &amp; CRM Delivery Engine • Injeção automatizada de código, AMPscript e blocos nativos do SFMC.</p>
+            <p>Injeção automatizada de código, AMPscript e blocos nativos do SFMC.</p>
         </div>
         <div class="theme-switch-wrapper">
             <label class="theme-switch">
@@ -518,6 +518,12 @@
                 <div class="config-section">
                     <div class="section-title">Snippet do E-mail</div>
                     <input type="text" id="snippet-input" placeholder="Cole aqui o texto do @snippet...">
+                </div>
+
+                <div class="config-section">
+                    <div class="section-title">Novo texto alternativo para o banner principal</div>
+                    <p style="font-size: 11px; margin-bottom: 6px; color: var(--text-muted);">Se preenchido, substituirá o atributo alt da 1ª imagem (@banner). Se em branco, mantém o original.</p>
+                    <input type="text" id="banner-alt-input" placeholder="Novo texto alt do banner principal...">
                 </div>
 
                 <div class="config-section">
@@ -581,6 +587,7 @@
             const previewIframe = document.getElementById('preview-iframe');
             const previewArea = document.getElementById('preview-area');
             const snippetInput = document.getElementById('snippet-input');
+            const bannerAltInput = document.getElementById('banner-alt-input');
             const globalLinkInput = document.getElementById('global-link-input');
             const chkPreferences = document.getElementById('chk-preferences');
             const mappingsContainer = document.getElementById('mappings-container');
@@ -867,6 +874,7 @@
                 }
 
                 const snippetValue = snippetInput.value.replace(/"/g, '\\"');
+                const bannerAltValue = bannerAltInput.value.trim();
                 const globalLinkValue = globalLinkInput.value.trim();
 
                 const parser = new DOMParser();
@@ -881,7 +889,12 @@
                     }
                 });
 
-                // 2. Destinos AMPscript
+                // 2. Substituição do ALT apenas para o Banner principal (1ª imagem) se preenchido
+                if (domImages.length > 0 && bannerAltValue) {
+                    domImages[0].setAttribute('alt', bannerAltValue);
+                }
+
+                // 3. Destinos AMPscript
                 let url19Val = globalLinkValue || userFilledData.links[detectedHrefs[0]?.index] || "";
                 let url20Val = globalLinkValue || userFilledData.links[detectedHrefs[1]?.index] || "";
                 let url21Val = globalLinkValue || userFilledData.links[detectedHrefs[2]?.index] || "";
@@ -891,7 +904,7 @@
                 let url25Val = globalLinkValue || userFilledData.links[detectedHrefs[6]?.index] || "";
                 let url26Val = globalLinkValue || userFilledData.links[detectedHrefs[7]?.index] || "";
 
-                // 3. Substituição na árvore DOM para Preview Real
+                // 4. Substituição na árvore DOM para Preview Real
                 const domAnchors = doc.querySelectorAll('a');
                 domAnchors.forEach((anchor, domIdx) => {
                     const href = anchor.getAttribute('href');
@@ -906,7 +919,7 @@
 
                 const previewHtmlBody = doc.documentElement.outerHTML;
 
-                // 4. Substituição das tags de links para variáveis de AMPscript
+                // 5. Substituição das tags de links para variáveis de AMPscript
                 const linkVariables = ['@banner', '@link_1', '@link_2', '@link_3', '@link_4', '@link_5', '@link_6', '@link_7'];
                 let codeLinkIdx = 0;
                 domAnchors.forEach((anchor, domIdx) => {
@@ -1015,6 +1028,7 @@ SET @link_7 = CONCAT(@url26, "?utm_source=", @utm_source, "&utm_medium=", @utm_m
                 inputHtml.value = '';
                 outputHtml.value = '';
                 snippetInput.value = '';
+                bannerAltInput.value = '';
                 globalLinkInput.value = '';
                 chkPreferences.checked = false;
                 mappingsContainer.innerHTML = '<em style="font-size: 11px; color: var(--text-muted);">Insira ou arraste o HTML para carregar o mapeamento automático de tags.</em>';
